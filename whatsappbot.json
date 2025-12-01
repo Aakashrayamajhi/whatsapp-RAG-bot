@@ -1,0 +1,200 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "updates": [
+                    "messages"
+                ],
+                "options": {}
+            },
+            "type": "n8n-nodes-base.whatsAppTrigger",
+            "typeVersion": 1,
+            "position": [
+                -64,
+                -64
+            ],
+            "id": "33d90440-7eac-4971-9e0a-4a112b482c35",
+            "name": "WhatsApp Trigger",
+            "webhookId": "83b58856-df14-4f4d-a370-eca15583611d",
+            "credentials": {
+                "whatsAppTriggerApi": {
+                    "id": "ELuhFbTage9Qa1hz",
+                    "name": "WhatsApp OAuth account 3"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.messages[0].text.body }}",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3,
+            "position": [
+                208,
+                0
+            ],
+            "id": "9f1f5dc3-3507-41d4-9c75-d5cdc5619062",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "gpt-4o-mini",
+                    "mode": "list",
+                    "cachedResultName": "gpt-4o-mini"
+                },
+                "responsesApiEnabled": false,
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.3,
+            "position": [
+                80,
+                208
+            ],
+            "id": "03e0dc88-cd17-408f-927a-1f6752fc0cf6",
+            "name": "OpenAI Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "nANBRybWrWx4tuot",
+                    "name": "n8n free OpenAI API credits"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "send",
+                "phoneNumberId": "786056654587093",
+                "recipientPhoneNumber": "+977 9812972024",
+                "textBody": "={{ $json.output }}",
+                "additionalFields": {}
+            },
+            "type": "n8n-nodes-base.whatsApp",
+            "typeVersion": 1.1,
+            "position": [
+                560,
+                0
+            ],
+            "id": "4afe84c0-0c32-4062-a65d-d340f3feed74",
+            "name": "Send message",
+            "webhookId": "1ed35980-9f2e-4e19-aea8-7cf67fa54b33",
+            "credentials": {
+                "whatsAppApi": {
+                    "id": "dSrc8JRYYgfTDCWW",
+                    "name": "WhatsApp account 3"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "mode": "retrieve-as-tool",
+                "toolDescription": "retrieve data when the user ask for related thing  give it in a well structure in a simple way in the form of answer",
+                "pineconeIndex": {
+                    "__rl": true,
+                    "value": "hackathon",
+                    "mode": "list",
+                    "cachedResultName": "hackathon"
+                },
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+            "typeVersion": 1.3,
+            "position": [
+                384,
+                192
+            ],
+            "id": "79cbed77-61c5-4312-a843-38135dd39738",
+            "name": "Pinecone Vector Store",
+            "credentials": {
+                "pineconeApi": {
+                    "id": "6ihJ7WkP4RQZETzL",
+                    "name": "PineconeApi account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+            "typeVersion": 1.2,
+            "position": [
+                496,
+                336
+            ],
+            "id": "73a76cfc-e48e-40a6-9ff3-9d088ad247a2",
+            "name": "Embeddings OpenAI",
+            "credentials": {
+                "openAiApi": {
+                    "id": "nANBRybWrWx4tuot",
+                    "name": "n8n free OpenAI API credits"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "WhatsApp Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent": {
+            "main": [
+                [
+                    {
+                        "node": "Send message",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Pinecone Vector Store": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Embeddings OpenAI": {
+            "ai_embedding": [
+                [
+                    {
+                        "node": "Pinecone Vector Store",
+                        "type": "ai_embedding",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "525a3f0404adfe668b12319c85641b0c5dcae65ed4edcb80a8ff4da6adb04192"
+    }
+}
